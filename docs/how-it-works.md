@@ -1,76 +1,76 @@
-# How hash-dungeon Works — Understanding Notes
+# hash-dungeon 是怎么工作的 —— 理解笔记
 
-## 1. Context
+## 1. 背景
 
-This document is a new pitch of the discussion about `hash-dungeon`. It gives the full context first, then the details.
+这份文档把之前关于 `hash-dungeon` 的讨论重新梳理一遍。先给背景，再讲细节。
 
-`hash-dungeon` is a small dungeon treasure-hunt game in TypeScript. The goal of the project is to show one algorithm in real use. The algorithm is a **hand-written HashMap**. The game stores all of its data in hand-written HashMap instances. The code does not use the JavaScript `Map`, `Set`, `WeakMap`, or `WeakSet`. It does not use a plain object as a dictionary. It does not use a 2D array for the map.
+`hash-dungeon` 是一个用 TypeScript 写的小型地牢寻宝游戏。这个项目的目标是让一个算法真正跑起来——**手写 HashMap**。游戏里的所有数据都存放在手写的 HashMap 实例里：不用 JavaScript 的 `Map`、`Set`、`WeakMap`、`WeakSet`，不拿普通对象当字典，也不用二维数组存地图。
 
-The project has two front ends with the same rules:
+项目有两套界面，规则完全相同：
 
-- Terminal version: `src/main.ts`, 374 lines. Run `node src/main.ts --demo`.
-- Browser version: `web/main.ts` is the TypeScript source. `scripts/build.mjs` removes the types and inlines the result into one self-contained file, `index.html`. Open `index.html` directly in a browser. No server and no network are necessary.
+- 终端版：`src/main.ts`，374 行。运行 `node src/main.ts --demo`。
+- 浏览器版：`web/main.ts` 是 TypeScript 源码。`scripts/build.mjs` 去掉类型后，把结果内联进一个自包含的 `index.html`。双击 `index.html` 即可在浏览器里玩，不需要服务器，也不联网。
 
-About the glossary: this repository has no `GLOSSARY.md` and no `GLOSSARY-MAP.md`. Section 2 therefore defines the words that this document uses. Metric names are the same as the names in the interface and in the code.
+关于术语表：仓库里没有 `GLOSSARY.md`，也没有 `GLOSSARY-MAP.md`。所以本文在下面第 2 节自己定义用到的词。各项指标的名字和代码、界面上的名字保持一致。
 
-## 2. Terms
+## 2. 术语
 
-| Term | Meaning |
+| 术语 | 含义 |
 | --- | --- |
-| HashMap | The hand-written hash table class in the code. It uses separate chaining. |
-| bucket | One slot in the bucket array. A bucket holds one chain. |
-| chain | A JavaScript array of `[key, value]` tuples. A chain holds all pairs that map to the same bucket. |
-| entry | One `[key, value]` tuple in a HashMap. |
-| map table | The `cells` HashMap. Key: coordinate key. Value: cell object. |
-| item table | The `items` HashMap. Key: coordinate key. Value: `treasure`, `key`, or `trap`. |
-| backpack table | The `inventory` HashMap. Keys: `keys`, `treasures`. Values: counts. |
-| flag table | The `flags` HashMap. Keys: `won`, `lost`. Values: booleans. |
-| move table | The `MOVES` HashMap. Key: direction letter. Value: `[dx, dy]`. |
-| key map | The `KEYMAP` HashMap. Key: arrow key name. Value: direction letter. |
-| coordinate key | A string of the form `"x,y"`. Example: `"5,2"`. It is the key of one map position. |
-| cell | The object `{ wall, exit, door, room }` for one map position. |
-| player position | Two integer fields, `px` and `py`. The player is not an entry in a HashMap. |
-| load | `entries / buckets`. |
-| rehash | Move all entries to a new bucket array with a new bucket count. |
-| collision | A new key goes into a bucket that is not empty. |
-| probe | One key comparison during one HashMap operation. |
-| probe length | The number of probes in one operation. |
+| HashMap | 代码里手写的哈希表类，用拉链法（链地址法）解决冲突。 |
+| bucket（桶） | 桶数组里的一格。一个桶装一条链。 |
+| chain（链） | 一个 JavaScript 数组，元素是 `[key, value]` 二元组。映射到同一个桶的键值对都放在这条链上。 |
+| entry（条目） | HashMap 里的一个 `[key, value]` 二元组。 |
+| 地图表（map table） | `cells` 这张 HashMap。键：坐标字符串。值：格子对象。 |
+| 物品表（item table） | `items` 这张 HashMap。键：坐标字符串。值：`treasure`、`key` 或 `trap`。 |
+| 背包表（backpack table） | `inventory` 这张 HashMap。键：`keys`、`treasures`。值：数量。 |
+| 标记表（flag table） | `flags` 这张 HashMap。键：`won`、`lost`。值：布尔值。 |
+| 方向表（move table） | `MOVES` 这张 HashMap。键：方向字母。值：`[dx, dy]`。 |
+| 按键映射（key map） | `KEYMAP` 这张 HashMap。键：方向键名。值：方向字母。 |
+| 坐标字符串（coordinate key） | 形如 `"x,y"` 的字符串，例如 `"5,2"`。它是一个地图位置的键。 |
+| 格子（cell） | 一个地图位置对应的对象 `{ wall, exit, door, room }`。 |
+| 玩家位置 | 两个整数字段 `px` 和 `py`。玩家本身不存进 HashMap。 |
+| load（装载因子） | `entries / buckets`。 |
+| rehash | 把全部条目搬到新的桶数组里重新计算桶下标。 |
+| collision（冲突） | 插入新键时，目标桶里已经有条目。 |
+| probe（探测） | 一次 HashMap 操作里的一次键比较。 |
+| 探测长度（probe length） | 一次操作里一共比较了几次。 |
 
-## 3. The HashMap in Detail
+## 3. HashMap 细节
 
-### 3.1 Data layout
+### 3.1 存储结构
 
-The bucket array has the type `Array<Array<[K, V]>>`. Each bucket is a JavaScript array. That array is the chain. The chain is not a linked list with `next` pointers. Each pair is a two-element tuple `[key, value]`.
+桶数组的类型是 `Array<Array<[K, V]>>`。每个桶是一个 JavaScript 数组，这个数组就是“链”。它不是带 `next` 指针的链表。每个键值对是一个二元组 `[key, value]`。
 
-The constructor takes `initialBuckets` (default 11). It sets the bucket count to `nextPrime(initialBuckets)`. `nextPrime(n)` returns the first prime number that is not smaller than `n | 1`.
+构造函数接收 `initialBuckets`（默认 11），然后把桶数设为 `nextPrime(initialBuckets)`。`nextPrime(n)` 返回不小于 `n | 1` 的第一个质数。
 
-The game uses these start sizes:
+游戏里各张表的初始桶数：
 
-| Table | Start buckets |
+| 表 | 初始桶数 |
 | --- | --- |
-| map table (`cells`) | 11 |
-| item table (`items`) | 11 |
-| move table (`MOVES`) | 7 |
-| key map (`KEYMAP`) | 17 |
-| backpack table (`inventory`) | 5 |
-| flag table (`flags`) | 5 |
+| 地图表 `cells` | 11 |
+| 物品表 `items` | 11 |
+| 方向表 `MOVES` | 7 |
+| 按键映射 `KEYMAP` | 17 |
+| 背包表 `inventory` | 5 |
+| 标记表 `flags` | 5 |
 
-Local tables in BFS and check functions use the default 11 buckets.
+BFS 和校验函数里临时创建的表用默认的 11 个桶。
 
-### 3.2 Hash functions
+### 3.2 哈希函数
 
-`hashCode(key)` accepts only string keys and number keys. Other key types throw an error.
+`hashCode(key)` 只接受字符串键和数字键，其他类型直接抛错。
 
-String keys use 32-bit FNV-1a:
+字符串键用 32 位 FNV-1a：
 
 ```text
 h = 0x811c9dc5
-for each character c in the string:
+对字符串里的每个字符 c：
     h = Math.imul(h XOR c.charCodeAt(0), 0x01000193)
 return h >>> 0
 ```
 
-Number keys use an integer mixer:
+数字键用整数混合器：
 
 ```text
 h = key | 0
@@ -79,53 +79,53 @@ h = Math.imul(h XOR (h >>> 16), 0x45d9f3b)
 return (h XOR (h >>> 16)) >>> 0
 ```
 
-`Math.imul` keeps the multiplication in 32-bit integer arithmetic. `>>> 0` converts the result to an unsigned 32-bit integer.
+`Math.imul` 保证乘法按 32 位整数运算。`>>> 0` 把结果转成无符号 32 位整数。
 
-### 3.3 Bucket index and locate
+### 3.3 桶下标与 locate
 
-The bucket index is `hashCode(key) % buckets.length`. The bucket count is always a prime number. A prime bucket count and a mixed hash make the index more random.
+桶下标的算法是 `hashCode(key) % buckets.length`。桶数永远是质数。质数个桶加上混合过的哈希值，让下标分布更均匀。
 
-`locate(key)` does these steps:
+`locate(key)` 做这几步：
 
-1. Compute the bucket index.
-2. Get the chain at that index.
-3. Compare `chain[i][0] === key` for i = 0, 1, ..., chain.length - 1.
-4. Return `[chain, i]` on a match. Return `[chain, -1]` on no match.
+1. 算出桶下标。
+2. 取出这个下标对应的链。
+3. 对 i = 0, 1, ..., chain.length - 1 逐个比较 `chain[i][0] === key`。
+4. 找到就返回 `[chain, i]`，找不到就返回 `[chain, -1]`。
 
-Each chain is short in this game. In the default demo seed, the map table has 377 entries in 797 buckets. The longest chain needs 4 probes.
+在这个游戏里每条链都很短。默认演示种子下，地图表有 377 个条目、797 个桶，最长的链只需要 4 次探测。
 
-### 3.4 Operations and counters
+### 3.4 各个操作和计数器
 
-Each operation measures its probe length and updates the counters through `track(probes)`:
+每次操作都会量出自己的探测长度，并通过 `track(probes)` 更新统计：
 
-- `get`: call `locate`. Probe length is `i + 1` on a match and `chain.length + 1` when the key is absent. Return the value or `undefined`.
-- `set`, key exists: replace the value in the same tuple. Probe length is `i + 1`. The entry count does not change.
-- `set`, new key: push the pair to the chain. Entry count + 1. Probe length is `chain.length` after the push. If `chain.length > 1`, collisions + 1. Then, if `load > 0.75`, call `rehash`.
-- `delete`: call `locate`. Probe length is the same as for `get`. If the key is found, remove the tuple with `splice` and decrease the entry count by 1. The chain is not shrunk. No tombstone is used.
-- `has`: call `locate` only. Return true or false. It does not call `track`. Thus `has` does not change `avgProbe` or `maxProbe`. Game checks such as `flags.has("won")` use this operation.
-- `entries` and `values`: scan the bucket array in index order, and each chain in its array order.
+- `get`：调用 `locate`。找到时探测长度是 `i + 1`，找不到时是 `chain.length + 1`。返回对应的值或者 `undefined`。
+- `set`，键已存在：在原来的二元组里直接替换值。探测长度是 `i + 1`。条目数不变。
+- `set`，新键：把二元组 `push` 到链尾。条目数加 1。探测长度是入链后的 `chain.length`。如果 `chain.length > 1`，`collisions` 加 1。然后如果 `load > 0.75`，调用 `rehash`。
+- `delete`：调用 `locate`。探测长度和 `get` 一样。找到就用 `splice` 删掉这个二元组，条目数减 1。链不会缩短，也不用墓碑标记。
+- `has`：只调用 `locate`，返回 true 或 false。它不调用 `track`，所以 `has` 不会改变 `avgProbe` 和 `maxProbe`。游戏里 `flags.has("won")` 这类判断走的就是这个操作。
+- `entries` 和 `values`：按桶下标顺序扫描桶数组，每条链按数组里的顺序取出。
 
-Probe counters: `probeTotal` is the sum of probe lengths. `probeOps` is the number of tracked operations. `maxProbe` is the largest single probe length. `avgProbe = probeTotal / probeOps` (0 when `probeOps` is 0).
+探测相关的计数器：`probeTotal` 是所有探测长度之和，`probeOps` 是被统计的操作次数，`maxProbe` 是单次操作的最大探测长度。`avgProbe = probeTotal / probeOps`（`probeOps` 为 0 时是 0）。
 
-`collisions` has one rule: it increases only when a new key goes into a chain that already has at least one pair. An update of an existing key does not increase `collisions`. A rehash does not increase `collisions`.
+`collisions` 只有一条规则：**只有新键插入到一条已经有元素的链里时，它才加 1。** 更新已有的键不算，rehash 重新插入也不算。
 
-### 3.5 Resize and rehash
+### 3.5 扩容与 rehash
 
-`set` calls `rehash()` after it adds a new entry if `count / buckets.length > 0.75`. The condition is strictly greater than 0.75.
+`set` 在插入新条目之后检查 `count / buckets.length > 0.75`，满足就调用 `rehash()`。注意条件是严格大于 0.75。
 
-`rehash()` does these steps:
+`rehash()` 做这几步：
 
-1. Collect all entries into an array with `entries()`.
-2. Set `n = nextPrime(oldBucketCount * 2)`.
-3. Make `n` new empty chains. Replace the bucket array.
-4. For each old pair, push it directly into `hashCode(key) % n`. This step does not call `set`. It does not count collisions and does not track probes.
-5. Increase `rehashes` by 1.
+1. 用 `entries()` 把所有条目收集到一个数组。
+2. 令 `n = nextPrime(oldBucketCount * 2)`。
+3. 创建 `n` 条空链，替换原来的桶数组。
+4. 把每个旧二元组直接 `push` 进 `hashCode(key) % n` 对应的链。这一步不调用 `set`，所以不计 collision，也不记探测次数。
+5. `rehashes` 加 1。
 
-`rehash()` does not reset `collisions`, `probeTotal`, `probeOps`, or `maxProbe`. These are lifetime counters for the table.
+`rehash()` 不会清零 `collisions`、`probeTotal`、`probeOps`、`maxProbe`。这些计数器统计的是这张表从创建到现在的累计值。
 
-The map table grows as follows when a game with seed 20261217 starts. The generator inserts all 377 cells as walls first.
+种子 20261217 开局时，生成器先把 377 个格子全部作为“墙”插入地图表，地图表的扩容过程如下：
 
-| Rehash | Old buckets | New buckets | Trigger entry count | Load at trigger |
+| 第几次 rehash | 旧桶数 | 新桶数 | 触发时的条目数 | 触发时的 load |
 | --- | --- | --- | --- | --- |
 | 1 | 11 | 23 | 9 | 9 / 11 = 0.818 |
 | 2 | 23 | 47 | 18 | 18 / 23 = 0.783 |
@@ -134,122 +134,122 @@ The map table grows as follows when a game with seed 20261217 starts. The genera
 | 5 | 197 | 397 | 148 | 148 / 197 = 0.751 |
 | 6 | 397 | 797 | 298 | 298 / 397 = 0.751 |
 
-After the last insert: `entries = 377`, `buckets = 797`, `load = 377 / 797 = 0.473`.
+全部插入完成后：`entries = 377`，`buckets = 797`，`load = 377 / 797 = 0.473`。
 
-The collision count on the initial screen is 154. This number is the total of collisions during these 377 insertions. After the insertions, the generator changes cell fields in place (`wall = false`, `exit = true`, `door = true`). The map table does not add or remove entries after that. Thus `entries`, `buckets`, `rehashes`, and `collisions` for the map table stay constant during play.
+初始界面上的冲突累计值是 154。这个数字就是这 377 次插入过程中撞到非空桶的总次数。插入之后，生成器只是原地修改格子对象的字段（`wall = false`、`exit = true`、`door = true`）。地图表不再增加或删除条目，所以游戏中地图表的 `entries`、`buckets`、`rehashes`、`collisions` 都保持不变。
 
-### 3.6 Complexity
+### 3.6 复杂度
 
-Let n = number of entries and b = number of buckets.
+设 n 是条目数，b 是桶数。
 
-| Operation | Average | Worst or note |
+| 操作 | 平均 | 最坏情况或说明 |
 | --- | --- | --- |
-| `get`, `set`, `has`, `delete` | O(1) | O(n) when one chain holds all keys |
-| `set` that calls `rehash` | O(1) amortized | O(n) for that one insert |
-| Space | O(n + b) | bucket array plus all tuples |
-| Map build for 29 x 13 | O(R x C) | 377 inserts, plus BFS and winnable checks |
-| One move | O(1) | a constant number of HashMap operations |
-| One full redraw | O(R x C) | 377 positions, two lookups per non-player cell |
+| `get`、`set`、`has`、`delete` | O(1) | 所有键挤进一条链时退化为 O(n) |
+| 会触发 `rehash` 的那次 `set` | 均摊 O(1) | 单次 O(n) |
+| 空间 | O(n + b) | 桶数组加上所有二元组 |
+| 29 x 13 地图的构建 | O(R x C) | 377 次插入，外加 BFS 和可通关校验 |
+| 走一步 | O(1) | 常数次 HashMap 操作 |
+| 整版重绘一次 | O(R x C) | 377 个位置，每个非玩家格查两次表 |
 
-BFS and the winnable checks also use HashMap lookups. Their expected time is O(R x C) with the short chains of this table.
+BFS 和可通关校验也全靠 HashMap 查找。在这张表链很短的前提下，期望时间是 O(R x C)。
 
-### 3.7 Where the game uses the tables
+### 3.7 游戏里各张表用在哪
 
-| Table | Key | Value | Entries at start | Change during play |
+| 表 | 键 | 值 | 开局条目数 | 游戏中的变化 |
 | --- | --- | --- | --- | --- |
-| map table `cells` | coordinate key | cell object | 377 | Entry count does not change. Cell fields change in place, for example `door = false`. |
-| item table `items` | coordinate key | `treasure`, `key`, `trap` | 7 (3 treasures, 1 key, 3 traps) | `delete` on pickup or trap step. Entry count decreases. |
-| backpack table `inventory` | `keys`, `treasures` | number | 2 | `set` to a new count on pickup or door open. |
-| flag table `flags` | `won`, `lost` | boolean | 0 | `set(..., true)` on win or loss. Entry count becomes 1. |
-| move table `MOVES` | `w`, `a`, `s`, `d` | `[dx, dy]` | 4 | No change. |
-| key map `KEYMAP` | arrow key name | direction letter | 4 | No change. |
+| 地图表 `cells` | 坐标字符串 | 格子对象 | 377 | 条目数不变。原地改格子字段，例如 `door = false`。 |
+| 物品表 `items` | 坐标字符串 | `treasure`、`key`、`trap` | 7（3 宝物、1 钥匙、3 陷阱） | 拾取或踩陷阱时 `delete`，条目数减少。 |
+| 背包表 `inventory` | `keys`、`treasures` | 数字 | 2 | 拾取或开门时 `set` 成新数量。 |
+| 标记表 `flags` | `won`、`lost` | 布尔 | 0 | 通关或失败时 `set(..., true)`，条目数变成 1。 |
+| 方向表 `MOVES` | `w`、`a`、`s`、`d` | `[dx, dy]` | 4 | 不变。 |
+| 按键映射 `KEYMAP` | 方向键名 | 方向字母 | 4 | 不变。 |
 
-### 3.8 Start of a game: data first, view after
+### 3.8 开一局新游戏：先建数据，再画界面
 
-The game builds the HashMap first. It draws the board after that. It does not draw the board first. It does not create a 2D array in the middle.
+游戏先建好 HashMap，然后才画棋盘。它不是先画棋盘，中间也没有出现二维数组。
 
-1. `generate(seed)` makes an empty map table: `new HashMap<string, Cell>()`.
-2. It calls `cells.set(cellKey(x, y), { wall: true, exit: false, door: false, room: false })` for all 29 x 13 coordinates. This step makes all six rehashes and sets the map table statistics.
-3. It carves rooms and corridors. `carve(x, y)` calls `cells.get(cellKey(x, y))` and changes `c.wall = false` in the cell object.
-4. It sets the start, the exit, and the door. It runs `bfs(cells, ...)` and `winnable(...)` on the map table. These checks use more HashMap tables for distances, blocked positions, and reachable keys. If a trap position is not safe, the generator tries again.
-5. It makes the item table: `new HashMap<string, Item>()`. It calls `items.set(coordinate key, "treasure" | "key" | "trap")`.
-6. `new Game(seed)` stores the two tables. It sets `px` and `py` to the start position. It sets `inventory` keys and treasures to 0. The `flags` table stays empty.
-7. `setGame(game)` calls `renderAll()`. This is the first time the view reads the tables for this game.
+1. `generate(seed)` 创建空的地图表：`new HashMap<string, Cell>()`。
+2. 对 29 x 13 的所有坐标调用 `cells.set(cellKey(x, y), { wall: true, exit: false, door: false, room: false })`。这一步就完成了全部 6 次 rehash，地图表的统计数值也在这时定下来。
+3. 挖房间、挖走廊。`carve(x, y)` 先 `cells.get(cellKey(x, y))`，再把取出的格子对象改成 `c.wall = false`。
+4. 设起点、出口、锁门。在表上跑 `bfs(cells, ...)` 和 `winnable(...)` 做校验；这些检查还会用新的 HashMap 存距离、阻挡位置、可达的钥匙等。如果陷阱位置不安全，就换个位置再校验。
+5. 建物品表：`new HashMap<string, Item>()`。再用 `items.set(坐标字符串, "treasure" | "key" | "trap")` 把宝物、钥匙、陷阱放进去。
+6. `new Game(seed)` 保存这两张表，把 `px`、`py` 设为起点，把背包表里的 `keys`、`treasures` 置 0，标记表保持为空。
+7. `setGame(game)` 调用 `renderAll()`。这是这一局第一次让界面去读这些表。
 
-A new game and a replay build new HashMap instances from the seed. They do not create new page elements. The 377 board elements exist from page load.
+“新游戏”和“重玩本局”会按种子重新创建整个 HashMap，但不会重新创建页面元素。棋盘那 377 个 div 从页面打开起就一直存在。
 
-### 3.9 One move
+### 3.9 走一步的完整流程
 
-1. A key press or a button click gives a direction. `MOVES.get(dir)` gives `[dx, dy]`.
-2. The code computes `nx = px + dx`, `ny = py + dy`, and `key = "nx,ny"`.
-3. `cells.get(key)` gives the cell. If the cell is absent or `cell.wall` is true, the move stops here. The step count does not change.
-4. If `cell.door` is true, the code reads `inventory.get("keys")`. With 0 keys, the move stops here. With at least 1 key, the code sets `cell.door = false` in the cell object, stores `keys - 1` in the backpack table, and continues.
-5. The code sets `px = nx`, `py = ny`, and increases the step count by 1.
-6. `items.get(key)` gives the ground item. If an item exists, the code calls `items.delete(key)`:
-   - `treasure`: `inventory.set("treasures", count + 1)`.
-   - `key`: `inventory.set("keys", count + 1)`.
-   - `trap`: HP decreases by 2. If HP is 0, `flags.set("lost", true)`.
-7. If `cell.exit` is true, the code reads `inventory.get("treasures")`. With at least 1 treasure, `flags.set("won", true)`. With 0 treasures, the code writes a hint and the game continues.
-8. `renderAll()` reads the tables again and updates the board, the HUD, the statistics card, and the log. If the flag table has `won` or `lost`, the code shows the result overlay.
+1. 按键或点按钮得到一个方向。`MOVES.get(dir)` 取出 `[dx, dy]`。
+2. 算出下一格坐标 `nx = px + dx`、`ny = py + dy`，拼成 `key = "nx,ny"`。
+3. `cells.get(key)` 取到格子。如果格子不存在或者 `cell.wall` 为真，移动到此为止，步数不变。
+4. 如果 `cell.door` 为真，读 `inventory.get("keys")`。钥匙为 0 就停在这里；钥匙至少 1 把，就把格子对象里的 `door` 改成 `false`，背包表里的 `keys` 改成减 1 后的数量，然后继续。
+5. 令 `px = nx`、`py = ny`，步数加 1。
+6. `items.get(key)` 查地上有没有东西。有东西就 `items.delete(key)`，然后按种类处理：
+   - `treasure`：`inventory.set("treasures", 数量 + 1)`。
+   - `key`：`inventory.set("keys", 数量 + 1)`。
+   - `trap`：HP 减 2。HP 变成 0 就 `flags.set("lost", true)`。
+7. 如果 `cell.exit` 为真，读 `inventory.get("treasures")`。宝物至少 1 件就 `flags.set("won", true)`；一件都没有就写一条提示，游戏继续。
+8. `renderAll()` 重新读表，更新棋盘、HUD、统计卡片和日志。如果标记表里已经有 `won` 或 `lost`，就弹出结算层。
 
-### 3.10 The statistics card
+### 3.10 统计卡片的每个数字
 
-The default game (seed 20261217) shows these numbers on the first screen:
+种子 20261217 开局第一屏显示：
 
 `entries 377 · buckets 797 · load 0.473 · rehashes 6 · collisions 154 · avgProbe 1.21 · maxProbe 4`
 
-| Metric | Meaning in this code | Change during play |
+| 指标 | 在代码里的含义 | 游戏中的变化 |
 | --- | --- | --- |
-| `entries` | Number of entries in the map table. | Does not change (377). |
-| `buckets` | Length of the bucket array of the map table. | Does not change (797). |
-| `load` | `entries / buckets`. The limit is 0.75. | Does not change (0.473) for the map table. |
-| `rehashes` | Number of bucket-array rebuilds. | Does not change (6) for the map table. |
-| `collisions` | Total of new-key inserts into a non-empty bucket during the table lifetime. | Does not change (154) for the map table. |
-| `avgProbe` | `probeTotal / probeOps` for tracked `get`, `set`, and `delete` calls. | Can change a small amount because each move and redraw adds probes. |
-| `maxProbe` | Largest probe length in one tracked operation. | Usually stays at 4. |
+| `entries` | 地图表的条目数。 | 不变（377）。 |
+| `buckets` | 地图表的桶数组长度。 | 不变（797）。 |
+| `load` | `entries / buckets`，上限 0.75。 | 地图表不变（0.473）。 |
+| `rehashes` | 桶数组重建的次数。 | 地图表不变（6）。 |
+| `collisions` | 建表以来新键插入到非空桶的累计次数。 | 地图表不变（154）。 |
+| `avgProbe` | 被统计的 `get`、`set`、`delete` 的平均探测长度。 | 会轻微变化，因为每一步移动和每次重绘都在增加探测次数。 |
+| `maxProbe` | 单次被统计操作的最大探测长度。 | 一般保持 4。 |
 
-The map table numbers look quiet because the game never adds or removes map entries. The table is still in use. Each move reads the target cell. Each redraw reads all 377 positions. The probe counters increase with each read.
+地图表的数字看起来“不动”，是因为游戏过程中地图表从不增删条目。但表一直在被用：每走一步要读一次目标格子，每次重绘要读全部 377 个位置，探测计数也跟着一直涨。
 
-The three small lines below the main numbers are separate HashMap instances:
+主数字下面那三行是另外三张独立的 HashMap：
 
-- 道具 (`items`): the item table. Entries go down from 7 as you pick up items or step on traps. With the default seed: 7 start, then 3 after the full demo script.
-- 背包 (`inventory`): the backpack table. It has 2 entries, `keys` and `treasures`. The values change. `entries` and `buckets` do not change.
-- 标记 (`flags`): the flag table. It has 0 entries at start. It has 1 entry after a win or a loss.
+- 道具（`items`）：物品表。随着你捡起东西或踩掉陷阱，条目数从 7 往下降。默认种子跑完演示脚本后是 3。
+- 背包（`inventory`）：背包表。固定 2 个条目 `keys` 和 `treasures`，值会变，条目数和桶数不变。
+- 标记（`flags`）：标记表。开局 0 个条目，通关或失败后变成 1 个条目。
 
-## 4. UI Summary
+## 4. UI 简述
 
-This section is short. The UI is only a view of the HashMap data.
+这一节只讲大概。UI 只是 HashMap 数据的显示层。
 
-- The page uses HTML, CSS, and DOM objects. It does not use Canvas and it does not use image files.
-- `index.html` has one empty container `<div id="board">`. At page load, the code creates 377 `<div class="cell">` elements and appends them to this container. The elements go into a flat array, `cellEls`, in row order. This happens one time.
-- CSS Grid gives the container 29 equal columns. Each cell has `aspect-ratio: 1 / 1`. The browser arranges the 377 flat elements into 29 columns and 13 rows.
-- The function `updateBoard(game)` loops `y = 0..12` and `x = 0..28`. For each position it calls `game.tileAt(x, y)`. `tileAt` reads `cells.get("x,y")` and `items.get("x,y")`. It also checks the player position `px, py` and returns `@` for that cell. Each element gets a glyph with `textContent` and a style class with `className`, for example `cell-treasure` or `cell-wall`. The CSS class sets the color, the glow, and the animation.
-- The same redraw updates the HUD, the statistics card, and the event log. The page also has on-screen direction buttons, `新游戏`, `重玩本局`, `自动演示`, and a win/lose overlay. Wide screens use two columns. Narrow screens stack the columns.
-- For a Java developer, the view is like a `JPanel` with `GridLayout(13, 29)` and a `JLabel[]` array of 377 labels. The map table is the model. The DOM elements are only the view.
+- 页面用的是 HTML、CSS 和 DOM，没有 Canvas，也没有图片文件。
+- `index.html` 里只有一个空容器 `<div id="board">`。页面加载时代码创建 377 个 `<div class="cell">` 塞进这个容器，按行序存进一个一维数组 `cellEls`。整个过程只做一次。
+- CSS Grid 把容器分成 29 等列，每个格子 `aspect-ratio: 1 / 1` 是正方形。浏览器自动把这 377 个平铺的 div 排成 29 列 × 13 行。
+- `updateBoard(game)` 用两重循环遍历 `y = 0..12`、`x = 0..28`，对每个位置调用 `game.tileAt(x, y)`。`tileAt` 里面去查 `cells.get("x,y")` 和 `items.get("x,y")`，再判断是不是玩家所在的 `px, py`（是就返回 `@`）。然后给对应 div 写 `textContent`（字符）和 `className`（如 `cell-treasure`、`cell-wall`），颜色、发光和动画都由 CSS 类决定。
+- 同一次重绘还更新 HUD、统计卡片和事件日志。页面上还有屏幕方向键、“新游戏”、“重玩本局”、“自动演示”，以及胜负结算层。宽屏两栏，窄屏自动上下堆叠。
+- 用 Java 的视角看：界面这部分就像 `JPanel` 配 `GridLayout(13, 29)` 再加一个长度为 377 的 `JLabel[]`。地图表是数据（模型），DOM 元素只是显示（视图）。
 
-## 5. Files and Checks
+## 5. 文件与检查
 
-| Path | Purpose |
+| 路径 | 作用 |
 | --- | --- |
-| `web/main.ts` | Browser source: HashMap class, game rules, dungeon generator, view code |
-| `web/index.template.html` | Page structure and CSS |
-| `index.html` | Generated self-contained page. Open this file. |
-| `scripts/build.mjs` | Removes TypeScript types and writes `index.html` |
-| `scripts/test.mjs` | Node tests for HashMap, generation, rules, and rendering |
-| `src/main.ts` | Terminal version, same rules and same HashMap design |
-| `docs/how-it-works.md` | This document |
+| `web/main.ts` | 浏览器版源码：HashMap 类、游戏规则、地牢生成器、界面逻辑 |
+| `web/index.template.html` | 页面结构与 CSS |
+| `index.html` | 生成出来的自包含页面，打开这个文件就能玩 |
+| `scripts/build.mjs` | 剥离 TypeScript 类型并生成 `index.html` |
+| `scripts/test.mjs` | Node 下的逻辑测试：HashMap、地牢生成、规则、渲染 |
+| `src/main.ts` | 终端版，规则和 HashMap 设计与浏览器版相同 |
+| `docs/how-it-works.md` | 本文档 |
 
-Commands:
+常用命令：
 
 ```sh
-open index.html             # start the browser version
-node scripts/build.mjs      # rebuild index.html from web/main.ts
-node scripts/test.mjs       # run logic and rule tests
-node src/main.ts --demo     # run the terminal version
+open index.html             # 打开浏览器版
+node scripts/build.mjs      # 从 web/main.ts 重新生成 index.html
+node scripts/test.mjs       # 跑逻辑和规则测试
+node src/main.ts --demo     # 跑终端版演示
 ```
 
-Checked facts: `node scripts/test.mjs` passes 8 of 8 tests. `node src/main.ts --demo` exits with code 0 and wins with 3 treasures in 47 steps. The demo output shows `entries=377 buckets=797 load=0.473 rehashes=6 collisions=154 avgProbe=1.21 maxProbe=4`.
+已经核对过的事实：`node scripts/test.mjs` 8 项全部通过；`node src/main.ts --demo` 退出码为 0，47 步带着 3 件宝物通关；演示输出里的统计为 `entries=377 buckets=797 load=0.473 rehashes=6 collisions=154 avgProbe=1.21 maxProbe=4`。
 
-## 6. Short Summary
+## 6. 一句话总结
 
-The game stores each map position as one entry in a hand-written HashMap. The key is the text `"x,y"`. The player has a separate integer position. One move computes the next position, reads the map table for that position, changes the item, backpack, and flag tables as necessary, and redraws all 377 cells from the tables. The HashMap is the data store. The DOM is only the screen.
+游戏把每一格地图存成手写 HashMap 里的一个条目，键是 `"x,y"` 文本，玩家另外用两个整数记录位置。每走一步：算出下一格坐标 → 查地图表判断能不能走、是不是门或出口 → 需要时改物品表、背包表、标记表 → 再按坐标把 377 个格子从表里查一遍重新画出来。HashMap 是数据仓库，DOM 只是显示器。
