@@ -1,0 +1,11 @@
+{
+  "name": "hash-dungeon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Terminal dungeon treasure-hunt backed by a hand-written HashMap",
+  "scripts": {
+    "start": "node src/main.ts",
+    "demo": "node src/main.ts --demo"
+  }
+}
