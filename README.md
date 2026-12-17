@@ -1,8 +1,37 @@
 # hash-dungeon（地牢寻宝）
 
-一个零依赖的 TypeScript 终端地牢寻宝小游戏：单文件 `src/main.ts`（约 374 行），用 Node 24 原生类型剥离直接运行（`node src/main.ts`，无需编译/安装依赖）。全部游戏数据都存放在**手写 HashMap**（链地址法 + 素数桶数 + 0.75 装载因子扩容）中，不使用 JS 原生 `Map` / `Set` / `WeakMap` / `WeakSet`。
+一个零依赖的 TypeScript 地牢寻宝小游戏：终端版是单文件 `src/main.ts`（约 374 行），用 Node 24 原生类型剥离直接运行（`node src/main.ts`，无需编译/安装依赖）；浏览器版是仓库根目录的**单文件 `index.html`**，双击即可在浏览器里玩，无需服务器或联网。全部游戏数据都存放在**手写 HashMap**（链地址法 + 素数桶数 + 0.75 装载因子扩容）中，不使用 JS 原生 `Map` / `Set` / `WeakMap` / `WeakSet`。
 
-## 运行
+## 浏览器版（直接双击打开）
+
+**打开方式**（不需要任何服务器、构建产物已提交、`file://` 可直接运行、无外链/CDN/模块脚本）：
+
+```sh
+open index.html          # macOS 直接打开
+# 或者：双击 Finder 里的 index.html，再拖进任意现代浏览器
+```
+
+浏览器版是单个自包含的 `index.html`（CSS 与 JS 全部内联，普通 `<script>`，不是 ES module，因此没有 `file://` 模块 CORS 问题）。它和 CLI 使用相同的规则、29x13 种子地牢生成器与 0.75 装载因子 HashMap 实现：
+
+- **界面**：顶部标题“地牢寻宝 · Hash Dungeon”；左侧是由手写 HashMap 实时绘制的 29x13 棋盘（`@` 玩家、`#` 墙、`.` 地板、`E` 出口、`T` 宝物、`K` 钥匙、`D` 锁门、`^` 陷阱，带图例、玩家高亮、移动弹跳与踩陷阱红闪）；右侧是 HUD、HashMap 统计卡片和中文事件日志。宽屏两栏，窄屏自动堆叠。
+- **操作**：键盘 `W/A/S/D` 或方向键移动（方向键会阻止页面滚动）；屏幕上的方向键按钮支持鼠标与触摸。`新游戏` 使用随机新种子；`重玩本局` 用同一种子重置；`▶ 自动演示` 用固定种子 `20261217` 自动播放内置通关脚本（约 8.5 秒走完 47 步并弹出胜利结算，再次点击或手动移动可停止）。
+- **规则**：与 CLI 相同——捡 `T` 得宝物，捡 `K` 得钥匙，持钥匙撞 `D` 消耗 1 把钥匙永久开门并进入；踩 `^` 扣 2 HP（初始 6 HP，陷阱消失，HP 归零失败）；带着至少 1 件宝物走上 `E` 获胜。胜负后弹出结算覆盖层，显示宝物、步数、剩余 HP、种子，提供“再来一局”（新随机种子）与“重玩本局”（同种子）。
+- **HUD**：HP 红心（6/6）、钥匙数量、宝物 x/3、步数、当前种子与状态。
+- **HashMap 统计卡片**（始终可见的高亮卡片）：地图表的 `entries`（377）、`buckets`（797）、`load`（0.473）与朝向 0.75 阈值的进度条，以及 `rehashes`（扩容次数）、`collisions`（插入到非空桶的次数）、`avgProbe` / `maxProbe`（平均/最大探测长度）；下方还有道具、背包、标记三张表各自的 `entries / buckets / collisions`。统计是实时的，界面每次重绘都会真实调用 `HashMap.get` 读取格子，因此 `avgProbe` 等探测统计会随操作轻微变化。
+- **事件日志**：中文显示最近事件（如“拾取宝物! 现有宝物 1 件”“用掉 1 把钥匙打开了锁门”“踩中陷阱! HP -2”“寻宝成功!”），带回合编号与颜色区分。
+
+**重新构建**（Node 24 自带 `module.stripTypeScriptTypes`，零依赖、无需 `npm install`）：
+
+```sh
+node scripts/build.mjs   # 剥离 web/main.ts 类型并内联进 web/index.template.html，生成根目录 index.html
+node scripts/test.mjs    # 无浏览器逻辑测试：node:vm 中运行内联脚本，校验 HashMap、地牢生成、通关/失败规则
+```
+
+- 源码：`web/main.ts`（游戏逻辑 + 界面逻辑，无 `import`/`export`，只使用可擦除的 TS 语法）、`web/index.template.html`（内联 CSS 与页面结构）。
+- 构建脚本会把类型剥离后的 JS 内联进单个 `index.html`，并自检：无 `http(s)://` 外链、无 `type="module"`、无 `import/export` 残留、内联脚本可解析。
+- 浏览器版源码同样完全不使用 `Map` / `Set` / `WeakMap` / `WeakSet`，也不拿普通对象当字典：`cells`、`items`、`inventory`、`flags`、`MOVES`、`KEYMAP` 全是手写 `HashMap`（字符串键用 FNV-1a，数字键用整数混合终结器，装载因子 > 0.75 时扩到下一素数并全量 rehash）。
+
+## 运行（终端版）
 
 ```sh
 node src/main.ts                                 # 交互模式（需要 TTY）：WASD / 方向键移动，q 退出
@@ -42,7 +71,7 @@ node src/main.ts --help                          # 帮助
 - 锁门 `D` 放在真正的“关口”格（屏蔽它后至少有门后区域不可达）。钥匙与 2 件宝物放在门的起点侧可达区域，另 1 件宝物放在门后；拿到钥匙开门即可走遍全图。
 - 陷阱只放在房间地板上，且每放一个都会调用 `winnable()` 做 BFS 校验：门关着时起点可拿到钥匙、开门后不踩任何陷阱也能到达出口和全部宝物。因此每个种子都必定可通关；只有主动连踩 3 个陷阱（-6 HP）才会失败。
 
-## 手写 HashMap 设计（`src/main.ts`）
+## 手写 HashMap 设计（`src/main.ts` 与浏览器版 `web/main.ts`）
 
 - 桶数组 `private buckets: Array<Array<[K, V]>> = []`，链地址法解决冲突。
 - 哈希函数：字符串用 32 位 FNV-1a；数字用 xor-shift + `Math.imul` 整数混合终结器；其他键类型抛错。
@@ -57,7 +86,7 @@ node src/main.ts --help                          # 帮助
 - `inventory: HashMap<string, number>` —— 背包计数（`keys`、`treasures`）。
 - `flags: HashMap<string, boolean>` —— 局面标记（`won`、`lost`）。
 - `MOVES: HashMap<string, [number, number]>` 与 `KEYMAP: HashMap<string, string>` —— 方向向量与按键映射。
-- HUD 下方实时显示 `entries / buckets / load / rehashes / collisions / avgProbe / maxProbe`。
+- HUD 下方实时显示 `entries / buckets / load / rehashes / collisions / avgProbe / maxProbe`；浏览器版在右侧高亮统计卡片中展示同一组指标及道具/背包/标记三张表。
 
 ## 复杂度
 
