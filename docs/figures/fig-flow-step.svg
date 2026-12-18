@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1352" viewBox="0 0 1700 1352" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',Arial,sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 Z" fill="#475569"/></marker></defs>
+<rect x="0" y="0" width="1700" height="1352" fill="#ffffff"/>
+<text x="850" y="48" font-size="28" fill="#0f172a" font-weight="bold" text-anchor="middle">核心算法 3：Game.step(dir) 单步移动规则</text>
+<text x="850" y="78" font-size="15" fill="#475569" font-weight="normal" text-anchor="middle">一次移动 = 查方向表 → 查地图表 → 处理门 / 物品 / 陷阱 / 出口 → 返回 StepResult</text>
+<rect x="245.0" y="120" width="230" height="44" rx="22.0" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="360" y="147.4" font-size="15" fill="#334155" font-weight="bold" text-anchor="middle">开始 step(dir)</text>
+<path d="M 360,164 L 360,186" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="370" y="180.0" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">是</text>
+<polygon points="360,186 525.0,225.0 360,264 195.0,225.0" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="360" y="218.8" font-size="15" fill="#92400e" font-weight="bold" text-anchor="middle">over() 已结束？</text>
+<text x="360" y="240.8" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">（won 或 lost）</text>
+<rect x="720" y="180" width="370" height="97.55" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="736" y="212.45" font-size="17" fill="#334155" font-weight="bold" text-anchor="start">直接返回（不改变状态）</text>
+<text x="736" y="233.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">return { moved: false, events: [], damaged:</text>
+<text x="736" y="255.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">false }</text>
+<path d="M 525,225 L 720,225" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="543" y="215" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">是</text>
+<path d="M 360,264 L 360,286" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="370" y="280.0" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">否</text>
+<rect x="60" y="286" width="600" height="99.55" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="76" y="318.45" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">查询方向与下一格坐标</text>
+<text x="76" y="340.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">delta = MOVES.get(dir)；若无该方向 → 返回“未知指令”事件</text>
+<text x="76" y="363.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">nx = px + delta[0]；ny = py + delta[1]；key = cellKey(nx, ny)</text>
+<path d="M 360,385.55 L 360,407.55" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<polygon points="360,407.55 600.0,446.55 360,485.55 120.0,446.55" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="360" y="440.35" font-size="15" fill="#92400e" font-weight="bold" text-anchor="middle">cell = cells.get(key)</text>
+<text x="360" y="462.35" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">cell 不存在或 cell.wall？</text>
+<rect x="720" y="401.55" width="370" height="97.55" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="736" y="434.0" font-size="17" fill="#991b1b" font-weight="bold" text-anchor="start">撞墙 / 越界：不移动</text>
+<text x="736" y="455.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">moved = false；events.push(撞墙提示)</text>
+<text x="736" y="477.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">px、py、steps 均不变 → 返回</text>
+<path d="M 600,446.55 L 720,446.55" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="618" y="436.55" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">是</text>
+<path d="M 360,485.55 L 360,507.55" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="370" y="501.55" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">否</text>
+<rect x="60" y="507.55" width="600" height="122.55" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="76" y="540.0" font-size="17" fill="#92400e" font-weight="bold" text-anchor="start">处理锁门（若 cell.door = true）</text>
+<text x="76" y="562.025" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">keys = inventory.get(&quot;keys&quot;) ?? 0</text>
+<text x="76" y="585.025" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">keys = 0 → 返回“锁门挡路，需要先找到钥匙 K”（不移动）</text>
+<text x="76" y="608.025" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">keys ≥ 1 → cell.door = false；inventory.set(&quot;keys&quot;, keys − 1)</text>
+<path d="M 360,630.1 L 360,652.1" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="652.1" width="600" height="99.55" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="76" y="684.5500000000001" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">移动并查物品表</text>
+<text x="76" y="706.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">px = nx；py = ny；steps++</text>
+<text x="76" y="729.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">item = items.get(key)；若存在：items.delete(key)，再按 item 类型结算</text>
+<path d="M 360,751.65 L 360,773.65" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<polygon points="360,773.65 540.0,823.65 360,873.65 180.0,823.65" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="360" y="806.4499999999999" font-size="15" fill="#92400e" font-weight="bold" text-anchor="middle">item 存在？</text>
+<text x="360" y="828.4499999999999" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">（treasure / key /</text>
+<text x="360" y="850.4499999999999" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">trap）</text>
+<rect x="720" y="767.65" width="370" height="163.55" rx="12" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+<text x="736" y="800.1" font-size="17" fill="#9d174d" font-weight="bold" text-anchor="start">按物品类型结算</text>
+<text x="736" y="821.125" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">treasure → inventory treasures + 1</text>
+<text x="736" y="843.125" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">key → inventory keys + 1</text>
+<text x="736" y="865.125" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">trap → hp = max(0, hp − 2)；damaged = true</text>
+<text x="736" y="887.125" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">若 hp = 0：flags.set(&quot;lost&quot;, true)；返回失败事</text>
+<text x="736" y="909.125" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">件</text>
+<path d="M 540,812.65 L 720,812.65" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="558" y="802.65" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">是</text>
+<path d="M 360,873.65 L 360,895.65" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="370" y="889.65" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">否 / 继续</text>
+<polygon points="360,895.65 540.0,934.65 360,973.65 180.0,934.65" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="360" y="928.4499999999999" font-size="15" fill="#92400e" font-weight="bold" text-anchor="middle">hp = 0？</text>
+<text x="360" y="950.4499999999999" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">（陷阱使 HP 归零）</text>
+<rect x="720" y="949.2" width="370" height="119.55" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="736" y="981.6500000000001" font-size="17" fill="#991b1b" font-weight="bold" text-anchor="start">标记失败并返回</text>
+<text x="736" y="1002.6750000000001" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">flags.set(&quot;lost&quot;, true)</text>
+<text x="736" y="1024.675" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">events.push(&quot;你倒在了陷阱里…… 游戏失败&quot;)</text>
+<text x="736" y="1046.675" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">moved = true；damaged 保持本次值</text>
+<path d="M 540,934.65 L 720,971.2" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="558" y="924.65" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">是</text>
+<path d="M 360,973.65 L 360,995.65" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="370" y="989.65" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">否</text>
+<polygon points="360,995.65 610.0,1034.65 360,1073.65 110.0,1034.65" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="360" y="1028.45" font-size="15" fill="#92400e" font-weight="bold" text-anchor="middle">cell.exit 为真且 inventory</text>
+<text x="360" y="1050.45" font-size="15" fill="#92400e" font-weight="bold" text-anchor="middle">treasures ≥ 1？</text>
+<rect x="720" y="1086.75" width="370" height="119.55" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="736" y="1119.2" font-size="17" fill="#065f46" font-weight="bold" text-anchor="start">标记胜利并返回</text>
+<text x="736" y="1140.225" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">flags.set(&quot;won&quot;, true)</text>
+<text x="736" y="1162.225" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">events.push(寻宝成功提示)</text>
+<text x="736" y="1184.225" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">moved = true</text>
+<path d="M 610,1027.65 L 720,1108.75" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="628" y="1017.6500000000001" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">是</text>
+<path d="M 360,1073.65 L 360,1095.65" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="370" y="1089.65" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">否</text>
+<rect x="60" y="1095.65" width="600" height="99.55" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="76" y="1128.1000000000001" font-size="17" fill="#065f46" font-weight="bold" text-anchor="start">继续 / 出口提示</text>
+<text x="76" y="1150.125" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">若 cell.exit 为真但宝物为 0：events.push(&quot;已到出口，但至少要带 1 件宝物才能离开&quot;)</text>
+<text x="76" y="1173.125" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">否则无额外事件；最终统一走返回语句</text>
+<path d="M 360,1195.2 L 360,1217.2" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="130.0" y="1217.2" width="460" height="46" rx="23.0" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="360" y="1245.6000000000001" font-size="15" fill="#334155" font-weight="bold" text-anchor="middle">return { moved: true, events, damaged }</text>
+<text x="60" y="1305.2" font-size="14" fill="#475569" font-weight="normal" text-anchor="start">界面层 doMove()：调用 step(dir) → 若 damaged 则 flashHurt() → renderAll() → addLog(events, steps) → 若 over() 则 stopDemo() + showOverlay(game)</text>
+<rect x="1140" y="112" width="520" height="214.55" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1156" y="144.45" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">算法思路（一步移动）</text>
+<text x="1156" y="166.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">1. 状态终局检查：won / lost 后不再执行</text>
+<text x="1156" y="189.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">2. 方向表查 [dx, dy]；未知指令直接返回事件</text>
+<text x="1156" y="212.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">3. 地图表查目标格：墙 / 不存在 → 停在原地</text>
+<text x="1156" y="235.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">4. 锁门：消耗 1 把钥匙才可通过并销毁门</text>
+<text x="1156" y="258.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">5. 更新坐标和步数，查物品表：拾取 / 踩陷阱</text>
+<text x="1156" y="281.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">6. HP 归零 → lost；在出口且带 ≥ 1 件宝物 → won</text>
+<text x="1156" y="304.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">7. 返回事件列表供界面写日志、刷新 HUD</text>
+<rect x="1140" y="350.55" width="520" height="245.55" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1156" y="383.0" font-size="17" fill="#065f46" font-weight="bold" text-anchor="start">复杂度</text>
+<text x="1156" y="405.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">每步固定常数次 HashMap 操作：</text>
+<text x="1156" y="428.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">MOVES.get、cells.get、inventory.get/set、items.get/delete、</text>
+<text x="1156" y="451.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">flags.set</text>
+<text x="1156" y="474.02500000000003" font-size="13.5" fill="#1f2937" font-weight="bold" text-anchor="start">平均 / 期望：O(1)</text>
+<text x="1156" y="492.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">哈希均匀且负载因子 ≤ 0.75 时链很短</text>
+<text x="1156" y="515.025" font-size="13.5" fill="#1f2937" font-weight="bold" text-anchor="start">最坏：O(n)</text>
+<text x="1156" y="533.025" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">所有键挤进同一条链；本实现未树化</text>
+<text x="1156" y="556.025" font-size="13.5" fill="#1f2937" font-weight="bold" text-anchor="start">空间：O(1)</text>
+<text x="1156" y="574.025" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">events 最多常数条，不复制地图表</text>
+<rect x="1140" y="620.1" width="520" height="168.55" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="1156" y="652.5500000000001" font-size="17" fill="#92400e" font-weight="bold" text-anchor="start">关键判定与默认数据</text>
+<text x="1156" y="674.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· HP 初始 6；陷阱每次 −2，最多踩 3 次归零</text>
+<text x="1156" y="697.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 宝物共 3 件：门后 1 件、门前 2 件（无门时全在前区）</text>
+<text x="1156" y="720.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 钥匙 1 把；开门后 door = false（原地改格子对象）</text>
+<text x="1156" y="743.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 出口 E：至少带 1 件宝物才判定胜利</text>
+<text x="1156" y="766.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 自动演示：种子 20261217 + 固定脚本 47 步通关</text>
+</svg>

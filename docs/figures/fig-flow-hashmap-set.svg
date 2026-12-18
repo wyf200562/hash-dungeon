@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1016" viewBox="0 0 1760 1016" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',Arial,sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 Z" fill="#475569"/></marker></defs>
+<rect x="0" y="0" width="1760" height="1016" fill="#ffffff"/>
+<text x="880" y="48" font-size="28" fill="#0f172a" font-weight="bold" text-anchor="middle">核心算法 1：HashMap.set(key, value)（含 locate 与扩容 rehash）</text>
+<text x="880" y="78" font-size="15" fill="#475569" font-weight="normal" text-anchor="middle">链地址法 + FNV-1a 32 位 + 素数桶数 + 负载因子 0.75 扩容</text>
+<rect x="335.0" y="122" width="250" height="46" rx="23.0" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="460" y="150.4" font-size="15" fill="#334155" font-weight="bold" text-anchor="middle">开始 set(key, value)</text>
+<path d="M 460,168 L 460,192" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="192" width="540" height="123.2" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="206" y="224.45" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">① 调用 private locate(key)</text>
+<text x="206" y="246.9" font-size="14" fill="#1f2937" font-weight="normal" text-anchor="start">idx = hashCode(key) % buckets.length</text>
+<text x="206" y="269.9" font-size="14" fill="#1f2937" font-weight="normal" text-anchor="start">在 buckets[idx] 的链中逐个比较 chain[i][0] === key；找到返回 i，找不到</text>
+<text x="206" y="292.9" font-size="14" fill="#1f2937" font-weight="normal" text-anchor="start">返回 −1</text>
+<path d="M 460,315.2 L 460,339.2" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<polygon points="460,339.2 680.0,378.2 460,417.2 240.0,378.2" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="460" y="372.0" font-size="15" fill="#92400e" font-weight="bold" text-anchor="middle">链中找到该 key？</text>
+<text x="460" y="394.0" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">（locate 返回 i ≥ 0）</text>
+<path d="M 680,378.2 L 770,378.2" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="708" y="368.2" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">是</text>
+<rect x="770" y="328.2" width="350" height="119.55" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="786" y="360.65" font-size="17" fill="#065f46" font-weight="bold" text-anchor="start">更新已有键（条目数不变）</text>
+<text x="786" y="381.675" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">chain[i][1] = value</text>
+<text x="786" y="403.675" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">track(i + 1) 记录探测长度</text>
+<text x="786" y="425.675" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">count 不变；不计 collisions</text>
+<text x="945.0" y="469.75" font-size="13" fill="#475569" font-weight="normal" text-anchor="middle">→ 返回（保持条目数）</text>
+<path d="M 460,417.2 L 460,441.2" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="470" y="434.2" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">否</text>
+<rect x="190" y="441.2" width="540" height="100.2" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="206" y="473.65" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">新键插入到链尾</text>
+<text x="206" y="496.09999999999997" font-size="14" fill="#1f2937" font-weight="normal" text-anchor="start">chain.push([key, value])；count++；track(chain.length)</text>
+<text x="206" y="519.1" font-size="14" fill="#1f2937" font-weight="normal" text-anchor="start">若 chain.length &gt; 1，则 collisions++（算一次冲突）</text>
+<path d="M 460,541.4 L 460,565.4" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<polygon points="460,565.4 710.0,604.4 460,643.4 210.0,604.4" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="460" y="598.1999999999999" font-size="15" fill="#92400e" font-weight="bold" text-anchor="middle">count / buckets.length &gt; 0.75 ?</text>
+<text x="460" y="620.1999999999999" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">（严格大于 0.75 才扩容）</text>
+<rect x="20" y="570.4" width="140" height="68.25" rx="24" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="90.0" y="599.025" font-size="12.5" fill="#1f2937" font-weight="normal" text-anchor="middle">否：不扩容</text>
+<text x="90.0" y="617.025" font-size="12.5" fill="#1f2937" font-weight="normal" text-anchor="middle">直接返回</text>
+<path d="M 210,604.4 L 168,604.4" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="222" y="594.4" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">否</text>
+<path d="M 460,643.4 L 460,667.4" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="470" y="660.4" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">是</text>
+<rect x="190" y="667.4" width="540" height="168.55" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="206" y="699.85" font-size="17" fill="#5b21b6" font-weight="bold" text-anchor="start">② rehash()：扩容并全量重新插入</text>
+<text x="206" y="721.875" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">old = entries()：按桶顺序收集全部旧条目（O(n)）</text>
+<text x="206" y="744.875" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">n = nextPrime(buckets.length * 2)：旧桶数 2 倍后的第一个质数</text>
+<text x="206" y="767.875" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">新建 n 条空链替换 buckets；对每个旧条目 [k, v]：</text>
+<text x="206" y="790.875" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">buckets[hashCode(k) % n].push([k, v])</text>
+<text x="206" y="813.875" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">rehashes++；此步不计 collisions，也不记探测次数</text>
+<path d="M 460,835.95 L 460,859.95" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="270.0" y="859.95" width="380" height="46" rx="23.0" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="460" y="888.35" font-size="15" fill="#334155" font-weight="bold" text-anchor="middle">结束：返回（状态与统计已更新）</text>
+<text x="460" y="945.95" font-size="13.5" fill="#475569" font-weight="normal" text-anchor="middle">注：get / has / delete 复用 locate；get、delete 与 has 的探测计数规则不同（has 不记录）</text>
+<text x="460" y="969.95" font-size="13.5" fill="#475569" font-weight="normal" text-anchor="middle">扩容后 load 明显下降，大多数查询直接“找到 → 返回”</text>
+<rect x="1160" y="112" width="540" height="209.55" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1176" y="144.45" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">复杂度</text>
+<text x="1176" y="167.475" font-size="13.5" fill="#1f2937" font-weight="bold" text-anchor="start">locate：</text>
+<text x="1176" y="185.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 哈希计算 O(L)，L 为键长；桶内链扫描 O(链长)</text>
+<text x="1176" y="209.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 平均 O(1)，最坏 O(n)</text>
+<text x="1176" y="233.475" font-size="13.5" fill="#1f2937" font-weight="bold" text-anchor="start">set（新键）：</text>
+<text x="1176" y="251.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 不扩容：平均 O(1)，最坏 O(n)</text>
+<text x="1176" y="275.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 触发 rehash：单次 O(n)，均摊 O(1)</text>
+<text x="1176" y="299.475" font-size="13.5" fill="#1f2937" font-weight="bold" text-anchor="start">空间：O(n + b)</text>
+<rect x="1160" y="345.55" width="540" height="149.55" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="1176" y="378.0" font-size="17" fill="#92400e" font-weight="bold" text-anchor="start">关键计数规则</text>
+<text x="1176" y="401.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 重复 set 已有键：count 不变，不计 collisions</text>
+<text x="1176" y="425.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 新键落入非空链：collisions + 1</text>
+<text x="1176" y="449.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· rehash 重插：不计 collisions、不记探测</text>
+<text x="1176" y="473.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 阈值判断：count / buckets.length &gt; 0.75</text>
+<rect x="1160" y="519.1" width="540" height="125.55" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1176" y="551.5500000000001" font-size="17" fill="#065f46" font-weight="bold" text-anchor="start">默认地图表实测</text>
+<text x="1176" y="574.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">entries = 377；buckets = 797（素数）</text>
+<text x="1176" y="598.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">load = 0.473；rehashes = 6（11 → 23 → 47 → 97 → 197 → 397 → 797）</text>
+<text x="1176" y="622.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">avgProbe = 1.21；maxProbe = 4（桶内最长链 4）</text>
+</svg>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1263" viewBox="0 0 1700 1263" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',Arial,sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 Z" fill="#475569"/></marker></defs>
+<rect x="0" y="0" width="1700" height="1263" fill="#ffffff"/>
+<text x="850" y="48" font-size="28" fill="#0f172a" font-weight="bold" text-anchor="middle">主程序流程图（浏览器版入口 boot 与事件循环）</text>
+<text x="850" y="78" font-size="15" fill="#475569" font-weight="normal" text-anchor="middle">终端版入口 node src/main.ts → main() 走同一套 Game / generate / HashMap 核心</text>
+<rect x="410.0" y="116" width="300" height="46" rx="23.0" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="560.0" y="144.4" font-size="15" fill="#334155" font-weight="bold" text-anchor="middle">页面加载 index.html</text>
+<path d="M 560.0,162 L 560.0,184" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="184" width="1000" height="75.2" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="560.0" y="214.75" font-size="15" fill="#1f2937" font-weight="bold" text-anchor="middle">浏览器解析 HTML + CSS 构建 DOM（#board 为空容器）</text>
+<text x="560.0" y="236.9" font-size="14" fill="#1f2937" font-weight="normal" text-anchor="middle">读取 &lt;style&gt; 样式与内联 &lt;script&gt;（TypeScript 类型已由 scripts/build.mjs 剥离）</text>
+<path d="M 560.0,259.2 L 560.0,281.2" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="281.2" width="1000" height="122.55" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="76" y="313.65" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">① boot() 启动</text>
+<text x="76" y="335.675" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">byId() 缓存页面节点：board、HUD、统计卡片、日志、结算层、按钮</text>
+<text x="76" y="358.675" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">创建 377 个 &lt;div class=&quot;cell&quot;&gt; 与 6 颗心（只创建一次，之后复用）</text>
+<text x="76" y="381.675" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">绑定屏幕方向键、新游戏 / 重玩本局 / 再来一局 / 自动演示、window keydown（查 KEYMAP）</text>
+<path d="M 560.0,403.75 L 560.0,425.75" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="425.75" width="1000" height="99.55" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="76" y="458.2" font-size="17" fill="#065f46" font-weight="bold" text-anchor="start">② first = new Game(DEFAULT_SEED)</text>
+<text x="76" y="480.225" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">Game 构造：generate(seed) → 先建 cells / items 两张 HashMap（377 格 + 校验可通关）</text>
+<text x="76" y="503.225" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">初始化 inventory.set(&quot;keys&quot;, 0) / set(&quot;treasures&quot;, 0)；flags 为空；px、py = 起点</text>
+<path d="M 560.0,525.3 L 560.0,547.3" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="547.3" width="1000" height="145.55" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="76" y="579.75" font-size="17" fill="#5b21b6" font-weight="bold" text-anchor="start">③ setGame(first) → renderAll()</text>
+<text x="76" y="601.775" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">updateBoard()：y=0..12、x=0..28 逐格 tileAt(x, y) → cells.get / items.get → 写 textContent + className</text>
+<text x="76" y="624.775" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">updateHud()：读 hp / inventory / flags → 更新心形血条、钥匙、宝物、步数、状态、种子</text>
+<text x="76" y="647.775" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">updateStats()：读地图、道具、背包、标记四张 HashMap 的 stats() → 更新统计卡片与负载条</text>
+<text x="76" y="670.775" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">addLog(INTRO_EVENTS, 0)：渲染开场日志，隐藏结算层</text>
+<path d="M 560.0,692.8499999999999 L 560.0,714.8499999999999" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="180" y="714.8499999999999" width="760" height="76.55" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="560.0" y="747.3" font-size="17" fill="#92400e" font-weight="bold" text-anchor="middle">等待事件</text>
+<text x="560.0" y="769.3249999999999" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="middle">键盘 keydown / 屏幕方向键 / 新游戏 / 重玩本局 / 自动演示按钮 / 演示计时器回调</text>
+<path d="M 560.0,791.3999999999999 L 560.0,813.3999999999999" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<polygon points="560.0,813.3999999999999 770.0,845.3999999999999 560.0,877.3999999999999 350.0,845.3999999999999" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="560.0" y="850.1999999999998" font-size="15" fill="#92400e" font-weight="bold" text-anchor="middle">事件类型 / 当前状态？</text>
+<path d="M 350.0,845.3999999999999 L 305.0,907.3999999999999" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 770.0,845.3999999999999 L 815.0,907.3999999999999" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="405.0" y="899.3999999999999" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">移动</text>
+<text x="935.0" y="899.3999999999999" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">新游戏 / 重玩本局 / 自动演示</text>
+<rect x="60" y="913.3999999999999" width="490" height="119.55" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="76" y="945.8499999999999" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">移动：doMove(dir)</text>
+<text x="76" y="966.8749999999999" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">game.step(dir) → StepResult；damaged 时 flashHurt()</text>
+<text x="76" y="988.8749999999999" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">renderAll() 重画；addLog(events, steps)</text>
+<text x="76" y="1010.8749999999999" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">若 over()：stopDemo()；showOverlay(game) 弹出结算层</text>
+<rect x="570" y="913.3999999999999" width="490" height="119.55" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="586" y="945.8499999999999" font-size="17" fill="#065f46" font-weight="bold" text-anchor="start">新游戏 / 重玩本局</text>
+<text x="586" y="966.8749999999999" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">新游戏：new Game(randomSeed(prev))（换随机种子）</text>
+<text x="586" y="988.8749999999999" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">重玩本局：new Game(DEFAULT_SEED) / 同一 seed（完全复现）</text>
+<text x="586" y="1010.8749999999999" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">→ setGame(game) 重新生成与重绘，然后回到等待事件</text>
+<rect x="60" y="1052.9499999999998" width="490" height="141.55" rx="12" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+<text x="76" y="1085.3999999999999" font-size="17" fill="#9d174d" font-weight="bold" text-anchor="start">自动演示：startDemo()</text>
+<text x="76" y="1106.4249999999997" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">new Game(DEFAULT_SEED) + setGame；demoIndex = 0</text>
+<text x="76" y="1128.4249999999997" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">setInterval(180 ms)：取 DEMO_SCRIPT[demoIndex++] 调</text>
+<text x="76" y="1150.4249999999997" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">doMove()</text>
+<text x="76" y="1172.4249999999997" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">结束 / 胜负已分 / 脚本走完 → stopDemo() 清定时器</text>
+<rect x="570" y="1052.9499999999998" width="490" height="141.55" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="586" y="1085.3999999999999" font-size="17" fill="#92400e" font-weight="bold" text-anchor="start">结算层按钮 / 再来一局</text>
+<text x="586" y="1106.4249999999997" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">showOverlay(game) 只在 over() 时显示：标题、宝物、步数、HP、</text>
+<text x="586" y="1128.4249999999997" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">种子</text>
+<text x="586" y="1150.4249999999997" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">「再来一局」→ newGame()；「重玩本局」→ replayGame()</text>
+<text x="586" y="1172.4249999999997" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">打开新局后 hideOverlay()，回到等待事件</text>
+<path d="M 1060,1166.4999999999998 L 1092,1166.4999999999998 L 1092,744.8499999999999 L 940,744.8499999999999" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="1010" y="1216.4999999999998" font-size="13" fill="#475569" font-weight="normal" text-anchor="middle">处理完成：回到等待事件（事件循环）</text>
+<rect x="1130" y="112" width="530" height="191.55" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="1146" y="144.45" font-size="17" fill="#334155" font-weight="bold" text-anchor="start">终端版入口（src/main.ts）</text>
+<text x="1146" y="166.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">node src/main.ts → main() → parseArgs(argv)</text>
+<text x="1146" y="189.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· --demo：固定种子 20261217 + DEMO_SCRIPT 演示</text>
+<text x="1146" y="212.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· --seed &lt;n&gt; --script &quot;wasd&quot;：非交互脚本</text>
+<text x="1146" y="235.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 无参数且 stdin 为 TTY：runInteractive() 进入原始键盘交互</text>
+<text x="1146" y="258.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· --help：打印 usage() 后退出；参数错误退出码 1</text>
+<text x="1146" y="281.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">核心复用：new Game(seed) / generate / bfs / HashMap</text>
+<rect x="1130" y="327.55" width="530" height="214.55" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1146" y="360.0" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">流程说明</text>
+<text x="1146" y="382.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 数据先行：先建 HashMap 并通过 BFS 校验，之后才首次渲染</text>
+<text x="1146" y="405.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 单一职责：Game 负责规则，HashMap 负责存储，DOM 只是视图</text>
+<text x="1146" y="428.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 重绘统一由 renderAll() 完成：377 个地图格按坐标查表填内容，并更新</text>
+<text x="1146" y="451.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">HUD / 统计 / 日志</text>
+<text x="1146" y="474.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 新局 / 重玩只重建数据表，不重建 377 个 DOM 格</text>
+<text x="1146" y="497.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 自动演示仍是每 180 ms 调一次 doMove，不改游戏规则</text>
+<text x="1146" y="520.025" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 只有未结束时接受移动；结算层出现后等待按钮操作</text>
+</svg>

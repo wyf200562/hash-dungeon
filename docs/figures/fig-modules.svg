@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="976" viewBox="0 0 1600 976" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',Arial,sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 Z" fill="#475569"/></marker></defs>
+<rect x="0" y="0" width="1600" height="976" fill="#ffffff"/>
+<text x="800" y="48" font-size="28" fill="#0f172a" font-weight="bold" text-anchor="middle">hash-dungeon 模块结构图（浏览器版为主）</text>
+<text x="800" y="78" font-size="15" fill="#475569" font-weight="normal" text-anchor="middle">实线：调用 / 依赖；虚线：视图约定；箭头表示“使用 / 返回数据”</text>
+<rect x="30" y="100" width="1540" height="104" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+<rect x="55" y="122" width="330" height="58" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="220.0" y="146" font-size="15" fill="#1e3a8a" font-weight="bold" text-anchor="middle">web/index.template.html</text>
+<text x="220.0" y="167" font-size="12.5" fill="#1f2937" font-weight="normal" text-anchor="middle">HTML 骨架 + CSS（29×13 网格）</text>
+<rect x="425" y="122" width="340" height="58" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="595.0" y="146" font-size="15" fill="#92400e" font-weight="bold" text-anchor="middle">scripts/build.mjs</text>
+<text x="595.0" y="167" font-size="12.5" fill="#1f2937" font-weight="normal" text-anchor="middle">剥离 TS 类型 → 生成 index.html</text>
+<rect x="805" y="122" width="290" height="58" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="950.0" y="146" font-size="15" fill="#065f46" font-weight="bold" text-anchor="middle">index.html</text>
+<text x="950.0" y="167" font-size="12.5" fill="#1f2937" font-weight="normal" text-anchor="middle">单文件页面（双击即可运行）</text>
+<rect x="1135" y="122" width="400" height="58" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1335.0" y="146" font-size="15" fill="#5b21b6" font-weight="bold" text-anchor="middle">scripts/test.mjs</text>
+<text x="1335.0" y="167" font-size="12.5" fill="#1f2937" font-weight="normal" text-anchor="middle">Node 逻辑测试（HashMap / 生成 / 规则 / 渲染）</text>
+<path d="M 385,151 L 425,151" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 765,151 L 805,151" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="70" y="86" font-size="14" fill="#334155" font-weight="bold" text-anchor="start">视图与工具链（不承载游戏状态）</text>
+<rect x="30" y="260" width="500" height="300" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="46" y="292.45" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">界面控制与渲染模块（web/main.ts）</text>
+<text x="46" y="315.475" font-size="13.5" fill="#475569" font-weight="normal" text-anchor="start">页面状态：currentGame / logEntries / demoTimer / DOM 引用</text>
+<text x="46" y="339.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">boot()：缓存 DOM、创建 377 个 div.cell 与心形血条、绑定事件</text>
+<text x="46" y="363.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">doMove() / newGame() / replayGame() / startDemo() /</text>
+<text x="46" y="387.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">stopDemo()</text>
+<text x="46" y="411.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">setGame()：切换当前局、清空日志、隐藏结算层、renderAll()</text>
+<text x="46" y="435.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">updateBoard() / updateHud() / updateStats() / renderAll()</text>
+<text x="46" y="459.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">addLog() / renderLog() / showOverlay() / hideOverlay() /</text>
+<text x="46" y="483.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">flashHurt()</text>
+<text x="46" y="507.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">只负责显示与交互；不保存游戏规则数据</text>
+<rect x="580" y="260" width="380" height="300" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="596" y="292.45" font-size="17" fill="#065f46" font-weight="bold" text-anchor="start">游戏规则模块 Game</text>
+<text x="596" y="315.475" font-size="13.5" fill="#475569" font-weight="normal" text-anchor="start">状态：inventory / flags（HashMap）；hp /</text>
+<text x="596" y="339.475" font-size="13.5" fill="#475569" font-weight="normal" text-anchor="start">steps / seed / px / py</text>
+<text x="596" y="363.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">cells / items：两张 HashMap 的引用</text>
+<text x="596" y="387.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">step(dir) → StepResult（移动 / 门 / 物品 / 胜</text>
+<text x="596" y="411.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">负）</text>
+<text x="596" y="435.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">tileAt(x, y) → Tile（读地图与物品表）</text>
+<text x="596" y="459.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">over() / result() / hud()</text>
+<text x="596" y="483.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">private add(key, delta) → number</text>
+<text x="596" y="507.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">规则判定集中在此模块</text>
+<rect x="1010" y="260" width="520" height="300" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="1026" y="292.45" font-size="17" fill="#92400e" font-weight="bold" text-anchor="start">地牢生成与校验模块</text>
+<text x="1026" y="315.475" font-size="13.5" fill="#475569" font-weight="normal" text-anchor="start">依赖：HashMap、makeRng、shuffle、cellKey</text>
+<text x="1026" y="339.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">generate(seed) → { cells, items, sx, sy }</text>
+<text x="1026" y="363.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">bfs(cells, sx, sy, blocked?) → HashMap&lt;string, number&gt;</text>
+<text x="1026" y="387.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">winnable(cells, items, traps, ...) → boolean</text>
+<text x="1026" y="411.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">6 间房（3×2 蛇形宏网格）+ 随机 L 形走廊</text>
+<text x="1026" y="435.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">BFS 选锁门（确认是关口）；放宝物 / 钥匙 / 陷阱</text>
+<text x="1026" y="459.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">临时 HashMap：dist / cut / blocked / wall</text>
+<path d="M 530,350 L 580,350" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="555" y="338" font-size="12.5" fill="#475569" font-weight="normal" text-anchor="middle">调用</text>
+<path d="M 580,400 L 530,400" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="555" y="416" font-size="12.5" fill="#475569" font-weight="normal" text-anchor="middle">返回</text>
+<path d="M 960,360 L 1010,360" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="985" y="348" font-size="12.5" fill="#475569" font-weight="normal" text-anchor="middle">生成</text>
+<path d="M 220,180 L 220,260" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+<text x="228" y="222" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">id / class 约定</text>
+<text x="900" y="230" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">构建：模板 + main.ts（去类型）→ index.html</text>
+<rect x="100" y="640" width="920" height="178.55" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="116" y="672.45" font-size="17" fill="#5b21b6" font-weight="bold" text-anchor="start">手写 HashMap&lt;K, V&gt;（唯一的数据存储层）</text>
+<text x="116" y="696.475" font-size="13.5" fill="#475569" font-weight="normal" text-anchor="start">字段：private buckets: Array&lt;Array&lt;[K, V]&gt;&gt;；count / collisions / rehashes / probeTotal / probeOps / maxProbe</text>
+<text x="116" y="721.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">哈希：字符串 FNV-1a 32 位；数字整数混合器；桶下标 = hashCode(key) % buckets.length（桶数取素数）</text>
+<text x="116" y="746.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">冲突：拉链法（数组当链）；扩容：count / buckets.length &gt; 0.75 → 桶数翻倍取 nextPrime → 全量 rehash</text>
+<text x="116" y="771.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">方法：hashCode() · locate() · get() · has() · set() · delete() · rehash() · entries() · values() · stats()</text>
+<text x="116" y="796.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">六张表：cells（地图）/ items（物品）/ inventory（背包）/ flags（标记）/ MOVES（方向）/ KEYMAP（按键）</text>
+<rect x="1060" y="640" width="480" height="178.55" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="1076" y="672.45" font-size="17" fill="#334155" font-weight="bold" text-anchor="start">终端版 src/main.ts（同规则另一入口）</text>
+<text x="1076" y="696.475" font-size="13.5" fill="#475569" font-weight="normal" text-anchor="start">复用同一套 HashMap 设计与 Game / 生成 / 校验规则</text>
+<text x="1076" y="721.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">main() / parseArgs()：解析 --demo / --seed / --script /</text>
+<text x="1076" y="746.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">--help</text>
+<text x="1076" y="771.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">runScript()：跑演示或脚本；runInteractive()：TTY 键盘交互</text>
+<text x="1076" y="796.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">render() 输出字符棋盘；statsLines() 打印哈希表统计</text>
+<path d="M 330,560 L 330,640" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="342" y="640" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">经 Game 读写表 / 读 stats()</text>
+<path d="M 755,560 L 755,640" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="767" y="640" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">读写 cells / items / inventory / flags</text>
+<path d="M 1270,560 L 1000,640" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="1045" y="606" font-size="13" fill="#475569" font-weight="normal" text-anchor="end">generate / bfs 读写</text>
+<text x="50" y="902" font-size="14" fill="#475569" font-weight="normal" text-anchor="start">说明：虚线框为视图与工具链；界面只通过 Game.tileAt()、Game.step() 和 HashMap.stats() 读写数据，所有游戏状态都存放在手写 HashMap 中。</text>
+<text x="50" y="930" font-size="14" fill="#475569" font-weight="normal" text-anchor="start">规模：web/main.ts 788 行（HashMap + 生成 + Game + UI）；src/main.ts 374 行（终端同规则版）；scripts/build.mjs 52 行；scripts/test.mjs 244 行。</text>
+</svg>

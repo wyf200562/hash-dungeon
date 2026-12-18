@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1164" viewBox="0 0 1700 1164" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',Arial,sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 Z" fill="#475569"/></marker></defs>
+<rect x="0" y="0" width="1700" height="1164" fill="#ffffff"/>
+<text x="850" y="48" font-size="28" fill="#0f172a" font-weight="bold" text-anchor="middle">核心算法 2：地牢生成 generate(seed)（BFS 校验与可通关保证）</text>
+<text x="850" y="78" font-size="15" fill="#475569" font-weight="normal" text-anchor="middle">所有地图、物品与可达性数据都存放在手写 HashMap 中</text>
+<rect x="440.0" y="120" width="240" height="44" rx="22.0" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="560.0" y="147.4" font-size="15" fill="#334155" font-weight="bold" text-anchor="middle">开始 generate(seed)</text>
+<path d="M 560.0,164 L 560.0,186" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="186" width="1000" height="122.55" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="76" y="218.45" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">1. 初始化随机数与地图表</text>
+<text x="76" y="240.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">rng = makeRng(seed)（mulberry32，确定性可复现）</text>
+<text x="76" y="263.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">cells = new HashMap&lt;string, Cell&gt;()</text>
+<text x="76" y="286.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">按 y=0..12、x=0..28 循环 377 次：cells.set(cellKey(x, y), { wall: true, exit: false, door: false, room: false })（触发 6 次 rehash）</text>
+<path d="M 560.0,308.55 L 560.0,330.55" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="330.55" width="1000" height="145.55" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="76" y="363.0" font-size="17" fill="#065f46" font-weight="bold" text-anchor="start">2. 房间网格与走廊（保证全图连通）</text>
+<text x="76" y="385.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">ROOM_ORDER 指定 3×2 宏网格中的 6 个槽位（蛇形顺序：上排 3 间、下排反向 3 间）</text>
+<text x="76" y="408.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">每间房随机 w ∈ [4,6]、h ∈ [3,4]，在 9×6 槽位内随机偏移（互不重叠）</text>
+<text x="76" y="431.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">carve 房间内所有格为地板；相邻房间中心用 L 形走廊连接（横竖先后随机）</text>
+<text x="76" y="454.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">起点 = 房间 0 中心；终点 = 房间 5 中心，并置 exit = true</text>
+<path d="M 560.0,476.1 L 560.0,498.1" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="498.1" width="1000" height="99.55" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="76" y="530.5500000000001" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">3. 全图可达性与候选格收集</text>
+<text x="76" y="552.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">fullReach = bfs(cells, sx, sy)：dist 是 HashMap&lt;string, number&gt;，BFS 队列用数组 + head 指针</text>
+<text x="76" y="575.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">收集 fullReach 中除起点、出口外的可达坐标，shuffle 后作为锁门候选</text>
+<path d="M 560.0,597.65 L 560.0,619.65" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="619.65" width="1000" height="145.55" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="76" y="652.1" font-size="17" fill="#92400e" font-weight="bold" text-anchor="start">4. 选锁门：必须是真正的“关口”（最多试 80 个候选）</text>
+<text x="76" y="674.125" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">对候选 c：cut = new HashMap(); cut.set(c, true); blocked = bfs(cells, sx, sy, cut)</text>
+<text x="76" y="697.125" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">统计门后可达格数量与前台 room 地板格数量，并检查 fullReach.size − blocked.size 的门后空间阈值</text>
+<text x="76" y="720.125" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">满足 blocked.size ≥ 3+1+2、前台 room 格 ≥ 3+1+3、门后空间足够 → 选定 doorKey = c，cell.door = true</text>
+<text x="76" y="743.125" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">随后：1 件宝物放门后区，1 把钥匙和 2 件宝物放门前可达区；若 80 个候选均不满足，则不设门，3 件宝物与钥匙全放前区</text>
+<path d="M 560.0,765.2 L 560.0,787.2" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="787.2" width="1000" height="168.55" rx="12" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+<text x="76" y="819.6500000000001" font-size="17" fill="#9d174d" font-weight="bold" text-anchor="start">5. 放置宝物、钥匙与陷阱（逐个校验，失败回滚）</text>
+<text x="76" y="841.6750000000001" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">front = shuffle(reachable 中除起点、出口、门以外的格)</text>
+<text x="76" y="864.6750000000001" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">宝物共 3 件：有门时前区 2 件 + 门后 1 件，无门时前区 3 件；钥匙 1 把放前区</text>
+<text x="76" y="887.6750000000001" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">陷阱：只从 front 中 room = true 的格随机挑选，最多 3 个</text>
+<text x="76" y="910.6750000000001" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">每放一个陷阱到 k：items.set(k, &quot;trap&quot;); traps.push(k); 调用 winnable(cells, items, traps, ...)</text>
+<text x="76" y="933.6750000000001" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">winnable 返回 false → 撤销：traps.pop(); items.delete(k)；返回 true → 保留</text>
+<path d="M 560.0,955.75 L 560.0,977.75" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="60" y="977.75" width="1000" height="76.55" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="76" y="1010.2" font-size="17" fill="#065f46" font-weight="bold" text-anchor="start">6. 返回生成结果</text>
+<text x="76" y="1032.225" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">return { cells, items, sx, sy } → new Game(seed) 保存两张表并初始化玩家坐标、背包与标记</text>
+<path d="M 560.0,1054.3 L 560.0,1076.3" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="420.0" y="1076.3" width="280" height="46" rx="23.0" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="560.0" y="1104.7" font-size="15" fill="#334155" font-weight="bold" text-anchor="middle">结束（地牢保证可通关）</text>
+<rect x="1100" y="112" width="540" height="214.55" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="1116" y="144.45" font-size="17" fill="#92400e" font-weight="bold" text-anchor="start">winnable(...) 判定（复用 bfs；集合都是 HashMap）</text>
+<text x="1116" y="166.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">1. wall = 所有陷阱坐标 + 门坐标（不可通行）</text>
+<text x="1116" y="189.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">2. 若 bfs(cells, sx, sy, wall) 到不了钥匙 → false</text>
+<text x="1116" y="212.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">3. wall.delete(doorKey)：把门打开，可通行</text>
+<text x="1116" y="235.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">4. all = bfs(cells, sx, sy, wall)</text>
+<text x="1116" y="258.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">5. 若 all 不含出口 → false</text>
+<text x="1116" y="281.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">6. 若 items 中任意 treasure 不在 all 中 → false</text>
+<text x="1116" y="304.475" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">7. 全部通过 → true（存在不踩陷阱的必胜路线）</text>
+<rect x="1100" y="350.55" width="540" height="214.55" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="1116" y="383.0" font-size="17" fill="#065f46" font-weight="bold" text-anchor="start">为什么能保证可通关</text>
+<text x="1116" y="405.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 3×2 房间网格 + 蛇形 L 形走廊：结构稳定、全图连通</text>
+<text x="1116" y="428.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 锁门经 BFS 验证是关口：门关闭时钥匙在前区，出口和至少 1 件宝物在门后</text>
+<text x="1116" y="451.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">区；拿钥匙开门即可走遍全图</text>
+<text x="1116" y="474.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 陷阱逐个用 winnable 试验：只保留不破坏必胜路线的陷阱，放满 3 个或候选</text>
+<text x="1116" y="497.02500000000003" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">耗尽就停止</text>
+<text x="1116" y="520.025" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 同一 seed 的随机序列固定（mulberry32），生成结果完全可复现；换 seed</text>
+<text x="1116" y="543.025" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">得到不同但同样可通关的地图</text>
+<rect x="1100" y="589.1" width="540" height="214.55" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1116" y="621.5500000000001" font-size="17" fill="#1e3a8a" font-weight="bold" text-anchor="start">复杂度（R = 29，C = 13，RC = 377）</text>
+<text x="1116" y="643.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 初始化：377 次 HashMap.set → O(RC)，触发 6 次 rehash</text>
+<text x="1116" y="666.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 每次 bfs：每格最多 4 个邻居，全部是 HashMap 平均 O(1) 操作 → O(RC)，</text>
+<text x="1116" y="689.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">空间 O(RC)</text>
+<text x="1116" y="712.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 选门：最多 80 个候选，每个 1 次 bfs → 最坏 O(80 · RC)</text>
+<text x="1116" y="735.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 放陷阱：逐个候选调用 winnable（2 次 bfs）；检查 K 个候选 → O(K · RC)</text>
+<text x="1116" y="758.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">· 合计：O((1 + 80 + 2K) · RC)，K ≤ 前景房间候选数 ≤ RC；377 格下实际只</text>
+<text x="1116" y="781.575" font-size="13.5" fill="#1f2937" font-weight="normal" text-anchor="start">试少量候选，毫秒级</text>
+</svg>
